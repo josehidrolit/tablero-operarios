@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Producción — Operarios</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap');
+
+:root {
+  --bg: #0e1117;
+  --panel: #161b25;
+  --panel2: #1d2433;
+  --border: #252d3d;
+  --text: #dde3f0;
+  --dim: #6b7899;
+  --dim2: #3a4460;
+  --green: #26e07f;
+  --green-d: #0f8c47;
+  --amber: #f5a623;
+  --amber-d: #8a5c0d;
+  --red: #f25c5c;
+  --blue: #4d9ff8;
+  --r: 12px;
+  --font: 'Barlow', sans-serif;
+  --fontc: 'Barlow Condensed', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; touch-action: manipulation; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; min-height: 100vh; }
+.screen.active { display: flex; }
+
+/* ── HEADER ── */
+.hdr {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--panel);
+  flex-shrink: 0;
+}
+.hdr-left { display: flex; align-items: center; gap: 10px; }
+.hdr-logo {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--green); display: flex; align-items: center; justify-content: center;
+}
+.hdr-logo svg { width: 18px; height: 18px; }
+.hdr-title { font-family: var(--fontc); font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+.hdr-sub { font-size: 12px; color: var(--dim); margin-top: 1px; }
+.hdr-clock { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.hdr-back {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--dim);
+  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-family: var(--font);
+  cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 500;
+  transition: all .15s;
+}
+.hdr-back:hover { color: var(--text); border-color: var(--dim); }
+
+/* ── SCROLL AREA ── */
+.scroll { flex: 1; overflow-y: auto; padding: 20px; -webkit-overflow-scrolling: touch; }
+
+/* ── SCREEN 1: QUIÉN SOS ── */
+.welcome-msg {
+  text-align: center; padding: 32px 20px 24px;
+  font-family: var(--fontc); font-size: 28px; font-weight: 700; color: var(--text);
+}
+.welcome-msg span { color: var(--green); }
+.op-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  max-width: 500px; margin: 0 auto;
+}
+.op-btn {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.op-btn:active { transform: scale(.96); }
+.op-btn:hover { border-color: var(--green); }
+.op-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fontc); font-size: 20px; font-weight: 800;
+  flex-shrink: 0;
+}
+.op-btn-name { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.op-btn-status { font-size: 11px; color: var(--dim); }
+.no-ops-msg {
+  text-align: center; padding: 60px 24px; color: var(--dim);
+  font-size: 15px; line-height: 1.6; max-width: 400px; margin: 0 auto;
+}
+
+/* ── SCREEN 2: ELEGIR TAREA ── */
+.user-banner {
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 18px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.user-banner .av { width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fontc); font-size: 16px; font-weight: 800; }
+.user-banner-info { flex: 1; }
+.user-banner-name { font-size: 16px; font-weight: 700; }
+.user-banner-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+/* orden selector */
+.orden-tabs-label { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+.orden-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 20px; }
+.orden-tab {
+  padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--border); background: transparent; color: var(--dim);
+  cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 6px;
+  font-family: var(--font);
+}
+.orden-tab .dot { width: 8px; height: 8px; border-radius: 50%; }
+.orden-tab.active { color: var(--text); border-color: var(--text); background: var(--panel2); }
+.orden-tab:active { transform: scale(.96); }
+
+/* seccion title */
+.sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.sec::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* tarea item - la pieza clave */
+.tarea-item {
+  background: var(--panel); border: 1.5px solid var(--border);
+  border-radius: var(--r); margin-bottom: 8px; overflow: hidden;
+  cursor: pointer; transition: all .15s; display: flex; align-items: stretch;
+  min-height: 64px;
+}
+.tarea-item:active { transform: scale(.98); }
+.tarea-item:hover { border-color: var(--dim2); }
+.tarea-item.en-curso { border-color: rgba(38,224,127,.4); cursor: default; }
+.tarea-item.pausada { border-color: rgba(245,166,35,.4); cursor: default; }
+
+.ti-side {
+  width: 5px; flex-shrink: 0;
+  background: var(--border);
+}
+.tarea-item.en-curso .ti-side { background: var(--green); }
+.tarea-item.pausada .ti-side { background: var(--amber); }
+
+.ti-body { flex: 1; padding: 12px 14px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.ti-icon {
+  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+  background: var(--panel2);
+}
+.tarea-item.en-curso .ti-icon { background: rgba(38,224,127,.12); }
+.tarea-item.pausada .ti-icon { background: rgba(245,166,35,.12); }
+
+.ti-info { flex: 1; min-width: 0; }
+.ti-estacion { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 2px; }
+.ti-nombre { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.ti-meta { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+.ti-right { flex-shrink: 0; padding-right: 4px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
+.ti-timer { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.ti-timer.running { color: var(--green); }
+.ti-timer.paused { color: var(--amber); }
+.ti-teo { font-size: 10px; color: var(--dim); }
+
+.tap-hint { font-size: 12px; color: var(--dim2); text-align: right; }
+
+/* empty state */
+.empty { text-align: center; padding: 48px 24px; color: var(--dim); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .35; }
+
+/* ── SCREEN 3: TAREA ACTIVA ── */
+.task-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 20px; margin-bottom: 16px; text-align: center;
+}
+.task-estacion { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin-bottom: 8px; }
+.task-nombre { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+.task-orden { font-size: 13px; color: var(--dim); }
+
+.big-timer {
+  text-align: center; padding: 28px 20px;
+  font-family: var(--fontc); font-size: 72px; font-weight: 800;
+  letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.big-timer.running { color: var(--green); }
+.big-timer.paused  { color: var(--amber); }
+.big-timer.idle    { color: var(--dim2); }
+
+.ritmo-bar {
+  margin: 0 20px 20px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+}
+.ritmo-lbl { font-size: 12px; color: var(--dim); flex: 1; }
+.ritmo-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.rb-bien { background: rgba(38,224,127,.15); color: var(--green); }
+.rb-lento { background: rgba(245,166,35,.15); color: var(--amber); }
+.rb-excedido { background: rgba(242,92,92,.15); color: var(--red); }
+
+.action-area { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+
+.big-btn {
+  width: 100%; padding: 18px; border-radius: 14px;
+  font-family: var(--fontc); font-size: 22px; font-weight: 800; letter-spacing: .02em;
+  border: none; cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.big-btn:active { transform: scale(.97); }
+
+.btn-iniciar-big { background: var(--green); color: #061a0d; }
+.btn-iniciar-big:hover { background: #4ae899; }
+.btn-pausar-big { background: var(--amber); color: #1a0e00; }
+.btn-pausar-big:hover { background: #f7bc4a; }
+.btn-reanudar-big { background: var(--blue); color: #000d1a; }
+.btn-reanudar-big:hover { background: #75b5fa; }
+
+.btn-row { display: flex; gap: 10px; }
+.btn-row .big-btn { font-size: 17px; padding: 15px; }
+.btn-cerrar-big { background: var(--panel); border: 1.5px solid var(--border); color: var(--text); }
+.btn-cerrar-big:hover { border-color: var(--red); color: var(--red); }
+
+/* ── MODAL ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.75); z-index: 500;
+  align-items: flex-end; justify-content: center; padding: 0;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0; padding: 24px 24px 36px;
+  width: 100%; max-width: 540px;
+  animation: slideUp .2s ease;
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+.modal h3 { font-family: var(--fontc); font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.modal .msub { font-size: 13px; color: var(--dim); margin-bottom: 20px; line-height: 1.4; }
+.mfield { margin-bottom: 16px; }
+.mfield label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-bottom: 6px; }
+.mfield input, .mfield textarea {
+  width: 100%; background: var(--panel2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; font-size: 16px; font-family: var(--font);
+  color: var(--text); transition: border-color .15s;
+}
+.mfield input:focus, .mfield textarea:focus { outline: none; border-color: var(--green); }
+.mfield textarea { resize: none; height: 80px; }
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button { display: none; }
+
+.num-row { display: flex; align-items: center; gap: 10px; }
+.num-btn {
+  width: 48px; height: 48px; border-radius: 10px; font-size: 24px;
+  background: var(--panel2); border: 1.5px solid var(--border); color: var(--text);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .15s;
+}
+.num-btn:active { transform: scale(.92); background: var(--border); }
+.num-input {
+  flex: 1; text-align: center; font-family: var(--fontc); font-size: 32px; font-weight: 800;
+}
+.modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+.modal-btns .big-btn { flex: 1; font-size: 18px; padding: 14px; }
+.btn-mcancel { background: var(--panel2); border: 1.5px solid var(--border); color: var(--dim); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 24px; padding: 11px 22px;
+  font-size: 14px; font-weight: 600;
+  opacity: 0; transition: all .25s; z-index: 999; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.ok { border-color: rgba(38,224,127,.4); color: var(--green); }
+.toast.err { border-color: rgba(242,92,92,.4); color: var(--red); }
+
+/* ── PROGRESS PILL ── */
+.prog-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 10px 4px 7px; font-size: 11px; color: var(--dim);
+}
+.prog-fill-track { width: 40px; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; display: inline-block; }
+.prog-fill-bar { height: 100%; border-radius: 99px; background: var(--green); }
+
+/* avatar colors */
+.av-0{background:#1a3a6e;color:#a4c6f8}.av-1{background:#3a2f82;color:#c5bcf8}
+.av-2{background:#0f4f2a;color:#6ee0a0}.av-3{background:#5e3a08;color:#f7c86a}
+.av-4{background:#6e1a1a;color:#f4a0a0}.av-5{background:#6a1a3e;color:#f0a0ce}
+.av-6{background:#255010;color:#b0e060}.av-7{background:#0f4e4e;color:#70d4d4}
+
+@media(min-width:500px){
+  .op-grid { grid-template-columns: repeat(3,1fr); }
+  .modal { border-radius: 20px; margin-bottom: 20px; }
+  .modal-bg { align-items: center; padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN 1: ELEGIR OPERARIO ══ -->
+<div class="screen active" id="s-operario">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-logo">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M3 9l4 4 8-8" stroke="#061a0d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="hdr-title">Producción</div>
+        <div class="hdr-sub" id="hdr-date">Cargando...</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button onclick="openConfig()" style="background:none;border:none;cursor:pointer;padding:4px;color:var(--dim);display:flex;align-items:center" title="Configurar sincronización">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.41 1.41M13.37 13.37l1.41 1.41M3.22 14.78l1.41-1.41M13.37 4.63l1.41-1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <span id="sync-dot" style="display:none;width:8px;height:8px;border-radius:50%;background:#6b7899;flex-shrink:0" title="Sincronización"></span><div class="hdr-clock" id="hdr-clock">--:--</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="welcome-msg">¿Quién <span>sos?</span></div>
+    <div class="op-grid" id="op-grid">
+      <div class="no-ops-msg">No hay operarios cargados.<br>Agregá operarios en el tablero principal primero.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 2: ELEGIR TAREA ══ -->
+<div class="screen" id="s-tareas">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-logo" style="background:var(--amber)">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M3 9l4 4 8-8" stroke="#1a0e00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="hdr-title" id="s2-title">Tareas</div>
+        <div class="hdr-sub" id="s2-sub">Elegí qué vas a hacer</div>
+      </div>
+    </div>
+    <button class="hdr-back" onclick="goBack('s-operario')">← Cambiar</button>
+  </div>
+  <div class="scroll" id="s2-scroll">
+    <!-- contenido dinámico -->
+  </div>
+</div>
+
+<!-- ══ SCREEN 3: TAREA ACTIVA ══ -->
+<div class="screen" id="s-activa">
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-logo" style="background:var(--green)">
+        <svg viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="5" height="5" rx="1.5" fill="#061a0d"/><rect x="10" y="3" width="5" height="5" rx="1.5" fill="#061a0d"/><rect x="3" y="10" width="5" height="5" rx="1.5" fill="#061a0d"/><rect x="10" y="10" width="5" height="5" rx="1.5" fill="#061a0d"/></svg>
+      </div>
+      <div>
+        <div class="hdr-title" id="s3-title">En curso</div>
+        <div class="hdr-sub" id="s3-sub">--</div>
+      </div>
+    </div>
+    <button class="hdr-back" onclick="goBack('s-tareas')">← Volver</button>
+  </div>
+
+  <div class="task-card" style="margin:16px 16px 0;">
+    <div class="task-estacion" id="ta-estacion">--</div>
+    <div class="task-nombre" id="ta-nombre">--</div>
+    <div class="task-orden" id="ta-orden">--</div>
+  </div>
+
+  <div class="big-timer idle" id="big-timer">00:00</div>
+
+  <div class="ritmo-bar" id="ritmo-bar" style="display:none">
+    <span class="ritmo-lbl" id="ritmo-lbl">T° teórico: --</span>
+    <span class="ritmo-badge rb-bien" id="ritmo-badge">✓ En ritmo</span>
+  </div>
+
+  <div class="action-area" id="action-area">
+    <!-- botones dinámicos -->
+  </div>
+</div>
+
+<!-- ══ MODAL: CERRAR TAREA ══ -->
+<div class="modal-bg" id="modal-cerrar">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Cerrar tarea</h3>
+    <p class="msub" id="mc-sub">--</p>
+    <div class="mfield">
+      <label>Unidades que hiciste</label>
+      <div class="num-row">
+        <button class="num-btn" onclick="adjUnidades(-10)">−</button>
+        <input class="mfield num-input" type="number" id="mc-unidades" min="0" value="0" inputmode="numeric">
+        <button class="num-btn" onclick="adjUnidades(+10)">+</button>
+      </div>
+    </div>
+    <div class="mfield">
+      <label>Observación (opcional)</label>
+      <textarea id="mc-obs" placeholder="Ej: esperé insumos, máquina lenta..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="big-btn btn-mcancel" onclick="closeModal('modal-cerrar')">Cancelar</button>
+      <button class="big-btn btn-iniciar-big" onclick="confirmarCerrar()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL CONFIGURACIÓN SYNC -->
+<div class="modal-bg" id="modal-config">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Configurar sincronización</h3>
+    <p class="msub">Pegá la URL del Apps Script que te generó el tablero supervisor. Quedará guardada en este dispositivo.</p>
+    <div class="mfield">
+      <label>URL del Apps Script</label>
+      <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/..." style="font-size:13px"/>
+    </div>
+    <div id="cfg-status" style="font-size:12px;margin-bottom:4px;min-height:18px"></div>
+    <div class="modal-btns">
+      <button class="big-btn btn-mcancel" onclick="closeModal('modal-config')">Cancelar</button>
+      <button class="big-btn btn-iniciar-big" onclick="guardarConfig()">Guardar</button>
+    </div>
+    <button onclick="borrarConfig()" style="width:100%;margin-top:10px;background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;font-family:var(--font);padding:6px">Borrar configuración guardada</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ DATOS ══════════════════════════════════════════════
+const SK = 'tablero_produccion_v2';
+// ── SYNC CONFIG ── Pegá tu URL de Apps Script aquí ──────────────
+let SYNC_URL = localStorage.getItem('sync_url') || ''; // ← pegar URL luego del paso 3 de configuración
+const SYNC_INTERVAL_MS = 10000; // lee cada 10 seg
+let lastSyncTs = 0;
+let syncStatus = 'off'; // 'off' | 'ok' | 'err'
+
+async function syncFromSheets() {
+  if (!SYNC_URL) return;
+  try {
+    const res = await fetch(SYNC_URL + '?action=read', { cache: 'no-store' });
+    const text = await res.text();
+    const remote = JSON.parse(text);
+    if (remote && !remote.empty && remote.operarios) {
+      // Solo reemplaza si hay datos reales
+      const local = JSON.parse(localStorage.getItem(SK) || '{}');
+      // Merge: el remoto gana en ordenes y operarios; el local gana en registrosHistoricos propios
+      const merged = { ...remote };
+      merged.registrosHistoricos = [
+        ...(remote.registrosHistoricos || []),
+        ...((local.registrosHistoricos || []).filter(r =>
+          !(remote.registrosHistoricos || []).find(x => x.id === r.id)
+        ))
+      ];
+      localStorage.setItem(SK, JSON.stringify(merged));
+      ST = { ...ST, ...merged };
+      syncStatus = 'ok';
+      updateSyncIndicator();
+    }
+  } catch(e) {
+    syncStatus = 'err';
+    updateSyncIndicator();
+  }
+}
+
+async function pushToSheets(state) {
+  if (!SYNC_URL) return;
+  try {
+    await fetch(SYNC_URL + '?action=write&payload=' + encodeURIComponent(JSON.stringify(state)), { cache: 'no-store' });
+    syncStatus = 'ok';
+    updateSyncIndicator();
+  } catch(e) {
+    syncStatus = 'err';
+  }
+}
+
+function updateSyncIndicator() {
+  const el = document.getElementById('sync-dot');
+  if (!el) return;
+  if (!SYNC_URL) { el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  el.title = syncStatus === 'ok' ? 'Sincronizado con Sheets' : syncStatus === 'err' ? 'Error de sincronización' : 'Sin conexión';
+  el.style.background = syncStatus === 'ok' ? '#26e07f' : syncStatus === 'err' ? '#f25c5c' : '#6b7899';
+}
+const SKUS_CATALOG = {"PRF-0009":{"categoria":"Classic","linea":"Senic Out","tareas":[{"codigo":"101","estacion":"Etiquetado","tarea":"sellar lote en etiqueta","tiempo_teorico_seg":3.03},{"codigo":"102","estacion":"Etiquetado","tarea":"pegar en caja etiqueta de lote","tiempo_teorico_seg":2.2},{"codigo":"103","estacion":"Etiquetado","tarea":"pegar etiqueta de línea","tiempo_teorico_seg":5.27},{"codigo":"104","estacion":"Etiquetado","tarea":"pegar holograma","tiempo_teorico_seg":4.03},{"codigo":"105","estacion":"Etiquetado","tarea":"pegar etiqueta de full","tiempo_teorico_seg":2.67},{"codigo":"201","estacion":"Armado de caja","tarea":"armado de caja","tiempo_teorico_seg":6.57},{"codigo":"202","estacion":"Armado de caja","tarea":"poner base y manual en caja","tiempo_teorico_seg":null},{"codigo":"301","estacion":"Bolsita accesorios","tarea":"armado de bolsita: adaptadores de canilla","tiempo_teorico_seg":12.57},{"codigo":"401","estacion":"Preparación talquera","tarea":"apertura de caja de talquera","tiempo_teorico_seg":20.0},{"codigo":"402","estacion":"Preparación talquera","tarea":"abrir talquera, separar tapa, sacar separador","tiempo_teorico_seg":24.18},{"codigo":"501","estacion":"Carga de tolvas","tarea":"cargar tolva con carbón","tiempo_teorico_seg":35.74},{"codigo":"502","estacion":"Carga de tolvas","tarea":"cargar tolva con metsorb","tiempo_teorico_seg":55.37},{"codigo":"601","estacion":"Llenado carbón","tarea":"poner talquera en llenado de carbón","tiempo_teorico_seg":2.53},{"codigo":"602","estacion":"Llenado carbón","tarea":"llenar con carbón","tiempo_teorico_seg":10.72},{"codigo":"603","estacion":"Llenado carbón","tarea":"poner separador, dejar talquera para siguiente","tiempo_teorico_seg":2.54},{"codigo":"701","estacion":"Llenado medio 2","tarea":"tomar talquera, poner en llenado de metsorb","tiempo_teorico_seg":2.61},{"codigo":"702","estacion":"Llenado medio 2","tarea":"llenar con metsorb","tiempo_teorico_seg":13.49},{"codigo":"703","estacion":"Llenado medio 2","tarea":"poner tapa, dejar talquera completa","tiempo_teorico_seg":3.13},{"codigo":"801","estacion":"Armado del purificador","tarea":"abrir caja de purificadores x 12 unidades","tiempo_teorico_seg":null},{"codigo":"802","estacion":"Armado del purificador","tarea":"sacar purificador, poner dome, abrir","tiempo_teorico_seg":11.9},{"codigo":"803","estacion":"Armado del purificador","tarea":"poner talquera en purificador, cerrar","tiempo_teorico_seg":16.5},{"codigo":"804","estacion":"Armado del purificador","tarea":"poner bolsa en purificador","tiempo_teorico_seg":4.89},{"codigo":"804b","estacion":"Armado del purificador","tarea":"poner llave de apertura en la caja","tiempo_teorico_seg":2.17},{"codigo":"805","estacion":"Armado del purificador","tarea":"poner purificador en caja","tiempo_teorico_seg":2.62},{"codigo":"806","estacion":"Armado del purificador","tarea":"poner accesorios en caja","tiempo_teorico_seg":2.5},{"codigo":"807","estacion":"Armado del purificador","tarea":"cerrar caja","tiempo_teorico_seg":3.43},{"codigo":"901","estacion":"Pallet / Caja mayor","tarea":"llevar cajas a pallet x 6 unidades","tiempo_teorico_seg":9.5},{"codigo":"902","estacion":"Pallet / Caja mayor","tarea":"abastecer cajas vacías x 6 unidades","tiempo_teorico_seg":14.0}]},"PRF-0009-P":{"categoria":"Classic","linea":"Senic Out","tareas":[{"codigo":"051","estacion":"Pintado de carcasas","tarea":"abrir caja carcasas x 12 unidades","tiempo_teorico_seg":null},{"codigo":"052","estacion":"Pintado de carcasas","tarea":"pasar primer a carcasa, dejar en rack","tiempo_teorico_seg":9.0},{"codigo":"053","estacion":"Pintado de carcasas","tarea":"pintar carcasa, dejar en rack","tiempo_teorico_seg":10.0},{"codigo":"101","estacion":"Etiquetado","tarea":"sellar lote en etiqueta","tiempo_teorico_seg":2.2},{"codigo":"102","estacion":"Etiquetado","tarea":"pegar en caja etiqueta de lote","tiempo_teorico_seg":3.03},{"codigo":"103","estacion":"Etiquetado","tarea":"pegar etiqueta de línea","tiempo_teorico_seg":5.27},{"codigo":"104","estacion":"Etiquetado","tarea":"pegar holograma","tiempo_teorico_seg":4.03},{"codigo":"105","estacion":"Etiquetado","tarea":"pegar etiqueta de full","tiempo_teorico_seg":2.67},{"codigo":"201","estacion":"Armado de caja","tarea":"armado de caja","tiempo_teorico_seg":6.57},{"codigo":"202","estacion":"Armado de caja","tarea":"poner base y manual en caja","tiempo_teorico_seg":null},{"codigo":"301","estacion":"Bolsita accesorios","tarea":"armado de bolsita: adaptadores de canilla","tiempo_teorico_seg":14.77},{"codigo":"401","estacion":"Preparación talquera","tarea":"apertura de caja de talquera","tiempo_teorico_seg":20.0},{"codigo":"402","estacion":"Preparación talquera","tarea":"abrir talquera, separar tapa, sacar separador","tiempo_teorico_seg":24.18},{"codigo":"501","estacion":"Carga de tolvas","tarea":"cargar tolva con carbón","tiempo_teorico_seg":35.74},{"codigo":"502","estacion":"Carga de tolvas","tarea":"cargar tolva con metsorb","tiempo_teorico_seg":55.37},{"codigo":"601","estacion":"Llenado carbón","tarea":"poner talquera en llenado de carbón","tiempo_teorico_seg":2.53},{"codigo":"602","estacion":"Llenado carbón","tarea":"llenar con carbón","tiempo_teorico_seg":10.72},{"codigo":"603","estacion":"Llenado carbón","tarea":"poner separador, dejar talquera para siguiente","tiempo_teorico_seg":2.54},{"codigo":"701","estacion":"Llenado medio 2","tarea":"tomar talquera, poner en llenado de metsorb","tiempo_teorico_seg":2.61},{"codigo":"702","estacion":"Llenado medio 2","tarea":"llenar con metsorb","tiempo_teorico_seg":13.49},{"codigo":"703","estacion":"Llenado medio 2","tarea":"poner tapa, dejar talquera completa","tiempo_teorico_seg":3.13},{"codigo":"801","estacion":"Armado del purificador","tarea":"pasar 60 purificadores pintados del rack a la mesa","tiempo_teorico_seg":2.03},{"codigo":"802","estacion":"Armado del purificador","tarea":"sacar purificador, poner dome, abrir","tiempo_teorico_seg":11.9},{"codigo":"803","estacion":"Armado del purificador","tarea":"poner talquera en purificador, cerrar","tiempo_teorico_seg":16.5},{"codigo":"804","estacion":"Armado del purificador","tarea":"poner bolsa en purificador","tiempo_teorico_seg":4.89},{"codigo":"804b","estacion":"Armado del purificador","tarea":"poner llave de apertura en la caja","tiempo_teorico_seg":2.17},{"codigo":"805","estacion":"Armado del purificador","tarea":"poner purificador en caja","tiempo_teorico_seg":2.62},{"codigo":"806","estacion":"Armado del purificador","tarea":"poner accesorios en caja","tiempo_teorico_seg":2.5},{"codigo":"807","estacion":"Armado del purificador","tarea":"cerrar caja","tiempo_teorico_seg":3.43},{"codigo":"901","estacion":"Pallet / Caja mayor","tarea":"llevar cajas a pallet x 6 unidades","tiempo_teorico_seg":9.5},{"codigo":"902","estacion":"Pallet / Caja mayor","tarea":"abastecer cajas vacías x 6 unidades","tiempo_teorico_seg":14.0}]},"PRF-0008":{"categoria":"Bajo mesada","linea":"Senic Out","tareas":[{"codigo":"001","estacion":"Preparación mecánica","tarea":"teflonear codos","tiempo_teorico_seg":3.0},{"codigo":"002","estacion":"Preparación mecánica","tarea":"cortar manguera","tiempo_teorico_seg":5.0},{"codigo":"004","estacion":"Preparación mecánica","tarea":"enrollar 2 mangueras","tiempo_teorico_seg":12.0},{"codigo":"005","estacion":"Preparación mecánica","tarea":"conectar manguera a llave","tiempo_teorico_seg":5.0},{"codigo":"051","estacion":"Pintado de carcasas","tarea":"abrir caja carcasas x 12 unidades","tiempo_teorico_seg":null},{"codigo":"052","estacion":"Pintado de carcasas","tarea":"pasar primer a carcasa, dejar en rack","tiempo_teorico_seg":9.0},{"codigo":"053","estacion":"Pintado de carcasas","tarea":"pintar carcasa, dejar en rack","tiempo_teorico_seg":10.0},{"codigo":"101","estacion":"Etiquetado","tarea":"sellar lote en etiqueta","tiempo_teorico_seg":2.2},{"codigo":"102","estacion":"Etiquetado","tarea":"pegar en caja etiqueta de lote","tiempo_teorico_seg":3.03},{"codigo":"103","estacion":"Etiquetado","tarea":"pegar etiqueta de línea","tiempo_teorico_seg":5.27},{"codigo":"104","estacion":"Etiquetado","tarea":"pegar holograma","tiempo_teorico_seg":4.03},{"codigo":"105","estacion":"Etiquetado","tarea":"pegar etiqueta de full","tiempo_teorico_seg":2.67},{"codigo":"201","estacion":"Armado de caja","tarea":"armado de caja","tiempo_teorico_seg":6.57},{"codigo":"301","estacion":"Bolsita accesorios","tarea":"armado de bolsita: tornillos, adaptador quick","tiempo_teorico_seg":14.77},{"codigo":"401","estacion":"Preparación talquera","tarea":"apertura de caja de talquera","tiempo_teorico_seg":20.0},{"codigo":"402","estacion":"Preparación talquera","tarea":"abrir talquera, separar tapa, sacar separador","tiempo_teorico_seg":24.18},{"codigo":"501","estacion":"Carga de tolvas","tarea":"cargar tolva con carbón","tiempo_teorico_seg":35.74},{"codigo":"502","estacion":"Carga de tolvas","tarea":"cargar tolva con metsorb","tiempo_teorico_seg":55.37},{"codigo":"601","estacion":"Llenado carbón","tarea":"poner talquera en llenado de carbón","tiempo_teorico_seg":2.53},{"codigo":"602","estacion":"Llenado carbón","tarea":"llenar con carbón","tiempo_teorico_seg":10.72},{"codigo":"603","estacion":"Llenado carbón","tarea":"poner separador, dejar talquera para siguiente","tiempo_teorico_seg":2.54},{"codigo":"701","estacion":"Llenado medio 2","tarea":"tomar talquera, poner en llenado de metsorb","tiempo_teorico_seg":2.61},{"codigo":"702","estacion":"Llenado medio 2","tarea":"llenar con metsorb","tiempo_teorico_seg":13.49},{"codigo":"703","estacion":"Llenado medio 2","tarea":"poner tapa, dejar talquera completa","tiempo_teorico_seg":3.13},{"codigo":"801","estacion":"Armado del purificador","tarea":"pasar 60 carcasas pintadas del rack a la mesa","tiempo_teorico_seg":2.03},{"codigo":"802","estacion":"Armado del purificador","tarea":"sacar purificador, poner dome, abrir","tiempo_teorico_seg":11.9},{"codigo":"803","estacion":"Armado del purificador","tarea":"poner codos al purificador","tiempo_teorico_seg":18.0},{"codigo":"804","estacion":"Armado del purificador","tarea":"poner núcleo (talquera) en purificador","tiempo_teorico_seg":4.0},{"codigo":"805","estacion":"Armado del purificador","tarea":"poner purificador en bolsa","tiempo_teorico_seg":4.0},{"codigo":"806","estacion":"Armado del purificador","tarea":"poner purificador en caja","tiempo_teorico_seg":3.0},{"codigo":"807","estacion":"Armado del purificador","tarea":"poner en caja: bolsita + mangueras + cisne","tiempo_teorico_seg":20.0},{"codigo":"808","estacion":"Armado del purificador","tarea":"cerrar caja","tiempo_teorico_seg":4.0},{"codigo":"901","estacion":"Pallet / Caja mayor","tarea":"llevar cajas a pallet x 6 unidades","tiempo_teorico_seg":9.5},{"codigo":"902","estacion":"Pallet / Caja mayor","tarea":"abastecer cajas vacías x 6 unidades","tiempo_teorico_seg":14.0}]},"PRF-0005":{"categoria":"Classic","linea":"Clorine Off","tareas":[{"codigo":"101","estacion":"Etiquetado","tarea":"sellar lote en etiqueta","tiempo_teorico_seg":2.2},{"codigo":"102","estacion":"Etiquetado","tarea":"pegar en caja etiqueta de lote","tiempo_teorico_seg":3.03},{"codigo":"103","estacion":"Etiquetado","tarea":"pegar etiqueta de línea","tiempo_teorico_seg":5.27},{"codigo":"104","estacion":"Etiquetado","tarea":"pegar holograma","tiempo_teorico_seg":4.03},{"codigo":"105","estacion":"Etiquetado","tarea":"pegar etiqueta de full","tiempo_teorico_seg":2.67},{"codigo":"201","estacion":"Armado de caja","tarea":"armado de caja","tiempo_teorico_seg":6.57},{"codigo":"202","estacion":"Armado de caja","tarea":"poner base y manual en caja","tiempo_teorico_seg":null},{"codigo":"301","estacion":"Bolsita accesorios","tarea":"armado de bolsita: adaptadores de canilla","tiempo_teorico_seg":14.77},{"codigo":"401","estacion":"Preparación talquera","tarea":"apertura de caja de talquera","tiempo_teorico_seg":20.0},{"codigo":"402","estacion":"Preparación talquera","tarea":"abrir talquera, separar tapa, sacar separador","tiempo_teorico_seg":24.18},{"codigo":"501","estacion":"Carga de tolvas","tarea":"cargar tolva con carbón","tiempo_teorico_seg":35.74},{"codigo":"601","estacion":"Llenado carbón","tarea":"poner talquera en llenado de carbón","tiempo_teorico_seg":2.53},{"codigo":"602","estacion":"Llenado carbón","tarea":"llenar con carbón","tiempo_teorico_seg":10.72},{"codigo":"603","estacion":"Llenado carbón","tarea":"poner tapa, dejar talquera completa","tiempo_teorico_seg":2.54},{"codigo":"801","estacion":"Armado del purificador","tarea":"abrir caja de purificadores x 12 unidades","tiempo_teorico_seg":null},{"codigo":"802","estacion":"Armado del purificador","tarea":"sacar purificador, poner dome, abrir","tiempo_teorico_seg":11.9},{"codigo":"803","estacion":"Armado del purificador","tarea":"poner talquera en purificador, cerrar","tiempo_teorico_seg":16.5},{"codigo":"804","estacion":"Armado del purificador","tarea":"poner bolsa en purificador","tiempo_teorico_seg":4.89},{"codigo":"805","estacion":"Armado del purificador","tarea":"poner purificador en caja","tiempo_teorico_seg":2.62},{"codigo":"806","estacion":"Armado del purificador","tarea":"poner accesorios en caja","tiempo_teorico_seg":2.5},{"codigo":"807","estacion":"Armado del purificador","tarea":"cerrar caja","tiempo_teorico_seg":3.43},{"codigo":"901","estacion":"Pallet / Caja mayor","tarea":"llevar cajas a pallet x 6 unidades","tiempo_teorico_seg":9.5},{"codigo":"902","estacion":"Pallet / Caja mayor","tarea":"abastecer cajas vacías x 6 unidades","tiempo_teorico_seg":14.0}]},"PRF-0002":{"categoria":"Classic","linea":"Alcalinizer","tareas":[{"codigo":"101","estacion":"Etiquetado","tarea":"sellar lote en etiqueta","tiempo_teorico_seg":2.2},{"codigo":"201","estacion":"Armado de caja","tarea":"armado de caja","tiempo_teorico_seg":6.57},{"codigo":"301","estacion":"Bolsita accesorios","tarea":"armado de bolsita: adaptadores de canilla","tiempo_teorico_seg":14.77},{"codigo":"401","estacion":"Preparación talquera","tarea":"apertura de caja de talquera","tiempo_teorico_seg":20.0},{"codigo":"402","estacion":"Preparación talquera","tarea":"abrir talquera, separar tapa, sacar separador","tiempo_teorico_seg":24.18},{"codigo":"501","estacion":"Carga de tolvas","tarea":"cargar tolva con carbón","tiempo_teorico_seg":35.74},{"codigo":"601","estacion":"Llenado carbón","tarea":"llenar con carbón","tiempo_teorico_seg":10.72},{"codigo":"701","estacion":"Llenado medio 2","tarea":"llenar talquera con piedras alcalinas","tiempo_teorico_seg":10.0},{"codigo":"702","estacion":"Llenado medio 2","tarea":"poner tapa, dejar talquera completa","tiempo_teorico_seg":5.0},{"codigo":"802","estacion":"Armado del purificador","tarea":"sacar purificador, poner dome, abrir","tiempo_teorico_seg":11.9},{"codigo":"803","estacion":"Armado del purificador","tarea":"poner talquera en purificador, cerrar","tiempo_teorico_seg":16.5},{"codigo":"807","estacion":"Armado del purificador","tarea":"cerrar caja","tiempo_teorico_seg":3.43},{"codigo":"901","estacion":"Pallet / Caja mayor","tarea":"llevar cajas a pallet x 6 unidades","tiempo_teorico_seg":9.5}]},"RTO-0033":{"categoria":"Repuesto","linea":"Senic Out","tareas":[{"codigo":"101","estacion":"Etiquetado","tarea":"sellar lote en etiqueta","tiempo_teorico_seg":2.21},{"codigo":"102","estacion":"Etiquetado","tarea":"pegar en caja etiqueta de lote","tiempo_teorico_seg":3.56},{"codigo":"103","estacion":"Etiquetado","tarea":"pegar etiqueta de línea","tiempo_teorico_seg":2.76},{"codigo":"104","estacion":"Etiquetado","tarea":"pegar holograma","tiempo_teorico_seg":2.70},{"codigo":"201","estacion":"Armado de caja","tarea":"armado de caja","tiempo_teorico_seg":8.01},{"codigo":"401","estacion":"Preparación talquera","tarea":"apertura de caja de talquera","tiempo_teorico_seg":2.0},{"codigo":"501","estacion":"Carga de tolvas","tarea":"cargar tolva con carbón","tiempo_teorico_seg":55.68},{"codigo":"601","estacion":"Llenado carbón","tarea":"llenar con carbón","tiempo_teorico_seg":15.85},{"codigo":"702","estacion":"Llenado medio 2","tarea":"llenar con metsorb","tiempo_teorico_seg":13.75},{"codigo":"801","estacion":"Armado del repuesto","tarea":"poner núcleo en la caja","tiempo_teorico_seg":null},{"codigo":"802","estacion":"Armado del repuesto","tarea":"cerrar la caja","tiempo_teorico_seg":null},{"codigo":"901","estacion":"Pallet / Caja mayor","tarea":"poner cajas en caja mayor x 50 unidades","tiempo_teorico_seg":null}]}};
+
+const ESTACION_ICONS = {
+  "Etiquetado":"🏷️","Armado de caja":"📦","Bolsita accesorios":"🎒",
+  "Preparación talquera":"🔧","Carga de tolvas":"⚗️","Llenado carbón":"🪣",
+  "Llenado medio 2":"🧪","Armado del purificador":"🔩","Armado del repuesto":"🔩",
+  "Pallet / Caja mayor":"🚚","Pintado de carcasas":"🎨","Preparación mecánica":"⚙️"
+};
+const COLORS = ["#3b82f6","#10b981","#f59e0b","#ec4899","#a855f7","#ef4444","#14b8a6","#f97316"];
+
+// ══ ESTADO ══
+let ST = { operarios:[], ordenes:[], registrosHistoricos:[], skusCustom:{}, skusOcultos:[] };
+let miOp = null;      // { id, nombre, color }
+let ordenActiva = null; // id de orden seleccionada en filtro
+let tareaCtx = null;  // { ordenId, codigo } — tarea que se está usando en screen 3
+let bigTimerIv = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SK);
+    if (raw) ST = { ...ST, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+function save() {
+  try { localStorage.setItem(SK, JSON.stringify(ST)); } catch(e) {}
+}
+
+// ══ UTILS ══
+const fmtHMS = s => { s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60; return h>0?`${p(h)}:${p(m)}:${p(ss)}`:`${p(m)}:${p(ss)}`; };
+const p = n => String(n).padStart(2,'0');
+function ini(n) { return n.trim().split(/\s+/).map(x=>x[0]).join('').toUpperCase().slice(0,2); }
+function avClass(i) { return 'av-' + (i % 8); }
+function getColor(orden) { return COLORS[ST.ordenes.indexOf(ST.ordenes.find(o=>o.id===orden.id)) % COLORS.length] || COLORS[0]; }
+function elapsed(tarea) {
+  let t=0;
+  for (const s of (tarea.segmentos||[])) { const f=s.fin||(tarea.estado==='en-curso'?Date.now():s.inicio); t+=(f-s.inicio)/1000; }
+  return t;
+}
+function getSKU(sku) { return ST.skusCustom?.[sku] || SKUS_CATALOG[sku] || null; }
+function getTeorico(orden, tarea) {
+  const sk = getSKU(orden.sku); if (!sk) return null;
+  const t = sk.tareas.find(x=>x.codigo===tarea.codigo);
+  return t?.tiempo_teorico_seg||null;
+}
+function progreso(orden) {
+  const tot=orden.tareas.length, fin=orden.tareas.filter(t=>t.estado==='finalizada').length;
+  return { tot, fin, pct: tot>0?Math.round(fin/tot*100):0 };
+}
+function toast(msg,type='ok') {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show '+type;
+  setTimeout(()=>el.className='toast',2600);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function adjUnidades(d) {
+  const el=document.getElementById('mc-unidades');
+  el.value=Math.max(0,(parseInt(el.value)||0)+d);
+}
+
+// ══ NAVEGACIÓN ══
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goBack(to) {
+  if (bigTimerIv) { clearInterval(bigTimerIv); bigTimerIv=null; }
+  showScreen(to);
+  if (to==='s-tareas') renderTareas();
+  if (to==='s-operario') renderOperarios();
+}
+
+// ══ RELOJ ══
+function tickClock() {
+  const d=new Date();
+  document.getElementById('hdr-clock').textContent = d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('hdr-date').textContent = d.toLocaleDateString('es-AR',{weekday:'long',day:'2-digit',month:'2-digit'});
+}
+
+// ══ SCREEN 1: OPERARIOS ══
+function renderOperarios() {
+  load();
+  const activos = ST.operarios.filter(o=>o.activo!==false);
+  const grid = document.getElementById('op-grid');
+  if (!activos.length) {
+    grid.innerHTML='<div class="no-ops-msg" style="grid-column:1/-1">No hay operarios cargados.<br>Agregá operarios en el tablero principal.</div>';
+    return;
+  }
+  grid.innerHTML = activos.map((op,i) => {
+    // ver cuántas tareas activas tiene
+    let activas=0;
+    for (const o of ST.ordenes) {
+      if (o.estado==='finalizada') continue;
+      for (const t of o.tareas) { if (t.estado==='en-curso' && (t.operarios||[]).includes(op.id)) activas++; }
+    }
+    const statusTxt = activas>0 ? `${activas} tarea${activas>1?'s':''} activa${activas>1?'s':''}` : 'Libre';
+    return `<div class="op-btn" onclick="selOp('${op.id}')">
+      <div class="op-avatar ${avClass(i)}">${ini(op.nombre)}</div>
+      <div class="op-btn-name">${op.nombre}</div>
+      <div class="op-btn-status">${statusTxt}</div>
+    </div>`;
+  }).join('');
+}
+
+function selOp(id) {
+  load();
+  const op = ST.operarios.find(o=>o.id===id); if(!op) return;
+  const idx = ST.operarios.filter(o=>o.activo!==false).indexOf(op);
+  miOp = { id, nombre:op.nombre, avClass: avClass(idx) };
+  ordenActiva = null;
+  showScreen('s-tareas');
+  renderTareas();
+}
+
+// ══ SCREEN 2: TAREAS ══
+function renderTareas() {
+  load();
+  const scroll = document.getElementById('s2-scroll');
+  document.getElementById('s2-title').textContent = miOp.nombre;
+  document.getElementById('s2-sub').textContent = 'Tocá una tarea para empezar';
+
+  // Ordenes activas (no finalizadas)
+  const ordenes = ST.ordenes.filter(o=>o.estado!=='finalizada');
+
+  if (!ordenes.length) {
+    scroll.innerHTML = `<div class="empty"><div class="empty-icon">📋</div>No hay órdenes activas.<br>Creá una orden en el tablero principal.</div>`;
+    return;
+  }
+
+  // banner de operario
+  let html = `<div class="user-banner">
+    <div class="av ${miOp.avClass}">${ini(miOp.nombre)}</div>
+    <div class="user-banner-info">
+      <div class="user-banner-name">${miOp.nombre}</div>
+      <div class="user-banner-sub">Tocá una tarea para iniciarla</div>
+    </div>
+  </div>`;
+
+  // tabs de órdenes
+  if (!ordenActiva) ordenActiva = ordenes[0].id;
+  html += `<div class="orden-tabs-label">Orden</div><div class="orden-tabs">`;
+  for (const o of ordenes) {
+    const c = getColor(o);
+    const pr = progreso(o);
+    html += `<div class="orden-tab ${o.id===ordenActiva?'active':''}" onclick="setOrden('${o.id}')">
+      <div class="dot" style="background:${c}"></div>
+      ${o.numero} · ${o.sku}
+      <div class="prog-pill">
+        <div class="prog-fill-track"><div class="prog-fill-bar" style="width:${pr.pct}%"></div></div>
+        ${pr.fin}/${pr.tot}
+      </div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // tareas de la orden seleccionada
+  const orden = ordenes.find(o=>o.id===ordenActiva);
+  if (!orden) { scroll.innerHTML=html; return; }
+
+  // Mis tareas activas (en-curso o pausada con yo asignado)
+  const misActivas = orden.tareas.filter(t=>(t.estado==='en-curso'||t.estado==='pausada')&&(t.operarios||[]).includes(miOp.id));
+  // Pendientes disponibles
+  const pendientes = orden.tareas.filter(t=>t.estado==='pendiente');
+  // Tareas activas de otros
+  const deOtros = orden.tareas.filter(t=>(t.estado==='en-curso'||t.estado==='pausada')&&!(t.operarios||[]).includes(miOp.id));
+
+  if (misActivas.length) {
+    html += `<div class="sec">Mis tareas activas</div>`;
+    html += misActivas.map(t=>buildItem(orden,t,true)).join('');
+  }
+
+  if (pendientes.length) {
+    html += `<div class="sec">Disponibles para tomar (${pendientes.length})</div>`;
+    html += pendientes.map(t=>buildItem(orden,t,false)).join('');
+  } else if (!misActivas.length) {
+    html += `<div class="empty" style="padding:32px 0"><div class="empty-icon">✓</div>Todas las tareas están tomadas o finalizadas.</div>`;
+  }
+
+  if (deOtros.length) {
+    html += `<div class="sec" style="margin-top:8px">En curso por otros</div>`;
+    html += deOtros.map(t=>{
+      const opNombres = (t.operarios||[]).map(id=>ST.operarios.find(o=>o.id===id)?.nombre||'?').join(', ');
+      const icon = ESTACION_ICONS[t.estacion]||'🔧';
+      return `<div class="tarea-item ${t.estado}" style="opacity:.55;cursor:default">
+        <div class="ti-side"></div>
+        <div class="ti-body">
+          <div class="ti-icon">${icon}</div>
+          <div class="ti-info">
+            <div class="ti-estacion">${t.estacion}</div>
+            <div class="ti-nombre">${t.tarea}</div>
+            <div class="ti-meta">👤 ${opNombres}</div>
+          </div>
+          <div class="ti-right"><div class="ti-timer ${t.estado==='en-curso'?'running':'paused'}">${fmtHMS(elapsed(t))}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  scroll.innerHTML = html;
+}
+
+function buildItem(orden, t, esMia) {
+  const icon = ESTACION_ICONS[t.estacion]||'🔧';
+  const e = elapsed(t);
+  const teo = getTeorico(orden, t);
+  const timerStr = (t.estado==='en-curso'||t.estado==='pausada') ? fmtHMS(e) : (teo?fmtHMS(teo*(orden.cantidad||1)):'--:--');
+  const timerCls = t.estado==='en-curso'?'running':t.estado==='pausada'?'paused':'';
+  const onclick = esMia ? `abrirTareaActiva('${orden.id}','${t.codigo}')` : `tomarTarea('${orden.id}','${t.codigo}')`;
+  const meta = esMia
+    ? (t.estado==='en-curso'?'⏱ En curso — tocá para controlar':'⏸ Pausada — tocá para controlar')
+    : `${orden.cantidad}u · tocá para tomar`;
+
+  return `<div class="tarea-item ${t.estado}" onclick="${onclick}">
+    <div class="ti-side"></div>
+    <div class="ti-body">
+      <div class="ti-icon">${icon}</div>
+      <div class="ti-info">
+        <div class="ti-estacion">${t.codigo} · ${t.estacion}</div>
+        <div class="ti-nombre">${t.tarea}</div>
+        <div class="ti-meta">${meta}</div>
+      </div>
+      <div class="ti-right">
+        <div class="ti-timer ${timerCls}">${timerStr}</div>
+        ${teo?`<div class="ti-teo">T°: ${fmtHMS(teo*(orden.cantidad||1))}</div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function setOrden(id) { ordenActiva=id; renderTareas(); }
+
+// ══ SCREEN 3: TAREA ACTIVA ══
+function tomarTarea(ordenId, codigo) {
+  load();
+  const orden = ST.ordenes.find(o=>o.id===ordenId);
+  const tarea = orden?.tareas.find(t=>t.codigo===codigo);
+  if (!tarea || tarea.estado!=='pendiente') return;
+  const ahora = Date.now();
+  tarea.operarios = [miOp.id];
+  tarea.operariosTracking = [{id:miOp.id, desde:ahora}];
+  tarea.estado = 'en-curso';
+  tarea.segmentos = [{inicio:ahora, fin:null}];
+  if (orden.estado==='pendiente') orden.estado='en-curso';
+  save();
+  pushToSheets(ST);
+  toast('¡Tarea iniciada!');
+  abrirTareaActiva(ordenId, codigo);
+}
+
+function abrirTareaActiva(ordenId, codigo) {
+  load();
+  const orden = ST.ordenes.find(o=>o.id===ordenId);
+  const tarea = orden?.tareas.find(t=>t.codigo===codigo);
+  if (!tarea) return;
+  tareaCtx = { ordenId, codigo };
+  renderActiva();
+  showScreen('s-activa');
+  startBigTimer();
+}
+
+function renderActiva() {
+  if (!tareaCtx) return;
+  load();
+  const orden = ST.ordenes.find(o=>o.id===tareaCtx.ordenId);
+  const tarea = orden?.tareas.find(t=>t.codigo===tareaCtx.codigo);
+  if (!tarea) return;
+
+  const e = elapsed(tarea);
+  const teo = getTeorico(orden, tarea);
+  const st = tarea.estado;
+
+  // header
+  document.getElementById('s3-title').textContent = tarea.estacion;
+  document.getElementById('s3-sub').textContent = orden.numero + ' · ' + orden.sku;
+
+  // card
+  document.getElementById('ta-estacion').textContent = tarea.codigo + ' · ' + tarea.estacion;
+  document.getElementById('ta-nombre').textContent = tarea.tarea;
+  document.getElementById('ta-orden').textContent = `${orden.numero} · ${orden.sku} · ${orden.cantidad} unidades`;
+
+  // timer
+  const timerEl = document.getElementById('big-timer');
+  timerEl.textContent = fmtHMS(e);
+  timerEl.className = 'big-timer ' + (st==='en-curso'?'running':st==='pausada'?'paused':'idle');
+
+  // ritmo
+  const ritmoBar = document.getElementById('ritmo-bar');
+  if (teo && (st==='en-curso'||st==='pausada')) {
+    const esp = teo*(orden.cantidad||1);
+    const ratio = e/esp;
+    ritmoBar.style.display='flex';
+    document.getElementById('ritmo-lbl').textContent = `T° teórico: ${fmtHMS(esp)}`;
+    const badge = document.getElementById('ritmo-badge');
+    if (ratio<=1.1) { badge.className='ritmo-badge rb-bien'; badge.textContent='✓ En ritmo'; }
+    else if (ratio<=1.4) { badge.className='ritmo-badge rb-lento'; badge.textContent='⚠ Levemente lento'; }
+    else { badge.className='ritmo-badge rb-excedido'; badge.textContent='⚠ Tiempo excedido'; }
+  } else { ritmoBar.style.display='none'; }
+
+  // botones
+  const aa = document.getElementById('action-area');
+  if (st==='pendiente') {
+    aa.innerHTML=`<button class="big-btn btn-iniciar-big" onclick="tomarTarea('${orden.id}','${tarea.codigo}')">▶ INICIAR</button>`;
+  } else if (st==='en-curso') {
+    aa.innerHTML=`
+      <button class="big-btn btn-pausar-big" onclick="pausar()">⏸ PAUSAR</button>
+      <div class="btn-row">
+        <button class="big-btn btn-cerrar-big" onclick="abrirCerrar()">■ Cerrar tarea</button>
+      </div>`;
+  } else if (st==='pausada') {
+    aa.innerHTML=`
+      <button class="big-btn btn-reanudar-big" onclick="reanudar()">▶ REANUDAR</button>
+      <div class="btn-row">
+        <button class="big-btn btn-cerrar-big" onclick="abrirCerrar()">■ Cerrar tarea</button>
+      </div>`;
+  } else {
+    aa.innerHTML=`<div class="empty" style="padding:24px 0;color:var(--green)">✓ Tarea cerrada</div>`;
+  }
+}
+
+function startBigTimer() {
+  if (bigTimerIv) clearInterval(bigTimerIv);
+  bigTimerIv = setInterval(()=>{
+    if (!tareaCtx) return;
+    const orden=ST.ordenes.find(o=>o.id===tareaCtx.ordenId);
+    const tarea=orden?.tareas.find(t=>t.codigo===tareaCtx.codigo);
+    if (!tarea||tarea.estado!=='en-curso') return;
+    const e=elapsed(tarea);
+    document.getElementById('big-timer').textContent=fmtHMS(e);
+    // ritmo live
+    const teo=getTeorico(orden,tarea);
+    if (teo) {
+      const esp=teo*(orden.cantidad||1), ratio=e/esp;
+      const badge=document.getElementById('ritmo-badge');
+      if (badge) {
+        if (ratio<=1.1){badge.className='ritmo-badge rb-bien';badge.textContent='✓ En ritmo';}
+        else if(ratio<=1.4){badge.className='ritmo-badge rb-lento';badge.textContent='⚠ Levemente lento';}
+        else{badge.className='ritmo-badge rb-excedido';badge.textContent='⚠ Tiempo excedido';}
+      }
+    }
+  }, 1000);
+}
+
+function pausar() {
+  if (!tareaCtx) return;
+  load();
+  const orden=ST.ordenes.find(o=>o.id===tareaCtx.ordenId);
+  const tarea=orden?.tareas.find(t=>t.codigo===tareaCtx.codigo);
+  if (!tarea||tarea.estado!=='en-curso') return;
+  tarea.segmentos[tarea.segmentos.length-1].fin=Date.now();
+  tarea.estado='pausada';
+  save(); renderActiva(); toast('Tarea pausada');
+}
+function reanudar() {
+  if (!tareaCtx) return;
+  load();
+  const orden=ST.ordenes.find(o=>o.id===tareaCtx.ordenId);
+  const tarea=orden?.tareas.find(t=>t.codigo===tareaCtx.codigo);
+  if (!tarea||tarea.estado!=='pausada') return;
+  tarea.segmentos.push({inicio:Date.now(),fin:null});
+  tarea.estado='en-curso';
+  save(); renderActiva(); startBigTimer(); toast('Reanudada');
+}
+function abrirCerrar() {
+  if (!tareaCtx) return;
+  const orden=ST.ordenes.find(o=>o.id===tareaCtx.ordenId);
+  const tarea=orden?.tareas.find(t=>t.codigo===tareaCtx.codigo);
+  if (!tarea) return;
+  document.getElementById('mc-sub').textContent=`${tarea.tarea} — ${orden.numero}`;
+  document.getElementById('mc-unidades').value=orden.cantidad||0;
+  document.getElementById('mc-obs').value='';
+  document.getElementById('modal-cerrar').classList.add('open');
+}
+function confirmarCerrar() {
+  const u=parseInt(document.getElementById('mc-unidades').value)||0;
+  const obs=document.getElementById('mc-obs').value.trim();
+  load();
+  const orden=ST.ordenes.find(o=>o.id===tareaCtx.ordenId);
+  const tarea=orden?.tareas.find(t=>t.codigo===tareaCtx.codigo);
+  if (!tarea) return;
+  const ahora=Date.now();
+  if (tarea.estado==='en-curso') tarea.segmentos[tarea.segmentos.length-1].fin=ahora;
+  if (tarea.operariosTracking) for (const tr of tarea.operariosTracking) if(!tr.hasta) tr.hasta=ahora;
+  tarea.estado='finalizada'; tarea.unidadesHechas=u; tarea.observaciones=obs; tarea.fechaCierre=ahora;
+  const tiempoT=elapsed(tarea);
+  const opNombres=(tarea.operarios||[]).map(id=>ST.operarios.find(o=>o.id===id)?.nombre||'?').join(', ');
+  if (!ST.registrosHistoricos) ST.registrosHistoricos=[];
+  ST.registrosHistoricos.push({
+    id:Date.now().toString(36), fecha:ahora, sku:orden.sku,
+    ordenNumero:orden.numero, ordenCantidad:orden.cantidad,
+    tareaCodigo:tarea.codigo, estacion:tarea.estacion, tarea:tarea.tarea,
+    tiempoRealSeg:Math.round(tiempoT), operarios:opNombres,
+    cantOperarios:(tarea.operarios||[]).length, unidadesHechas:u, observaciones:obs
+  });
+  save();
+  pushToSheets(ST);
+  closeModal('modal-cerrar');
+  if (bigTimerIv){clearInterval(bigTimerIv);bigTimerIv=null;}
+  toast('✓ Tarea cerrada');
+  setTimeout(()=>goBack('s-tareas'),700);
+}
+
+
+// ══ CONFIG ══
+function openConfig() {
+  const el = document.getElementById('cfg-url');
+  if (el) el.value = localStorage.getItem('sync_url') || '';
+  document.getElementById('cfg-status').textContent = '';
+  document.getElementById('modal-config').classList.add('open');
+}
+async function guardarConfig() {
+  const url = (document.getElementById('cfg-url').value || '').trim();
+  const statusEl = document.getElementById('cfg-status');
+  if (!url) { statusEl.style.color='var(--red)'; statusEl.textContent = 'Ingresá una URL.'; return; }
+  statusEl.style.color = 'var(--dim)'; statusEl.textContent = 'Probando conexión...';
+  try {
+    const res = await fetch(url + '?action=read', { cache: 'no-store' });
+    await res.text();
+    SYNC_URL = url;
+    localStorage.setItem('sync_url', url);
+    statusEl.style.color = 'var(--green)'; statusEl.textContent = '✓ Conexión OK';
+    setTimeout(() => {
+      closeModal('modal-config');
+      syncFromSheets();
+      setInterval(syncFromSheets, SYNC_INTERVAL_MS);
+      updateSyncIndicator();
+    }, 800);
+  } catch(e) {
+    statusEl.style.color = 'var(--red)'; statusEl.textContent = '✗ No se pudo conectar. Revisá la URL.';
+  }
+}
+function borrarConfig() {
+  localStorage.removeItem('sync_url');
+  SYNC_URL = '';
+  document.getElementById('cfg-url').value = '';
+  document.getElementById('cfg-status').style.color = 'var(--dim)';
+  document.getElementById('cfg-status').textContent = 'Configuración borrada.';
+  updateSyncIndicator();
+}
+
+// ══ INIT ══
+load();
+renderOperarios();
+tickClock();
+setInterval(tickClock,1000);
+// Start Sheets sync
+if (SYNC_URL) { syncFromSheets(); setInterval(syncFromSheets, SYNC_INTERVAL_MS); }
+updateSyncIndicator();
+
+setInterval(()=>{ load(); if(document.getElementById('s-tareas').classList.contains('active')) renderTareas(); },8000);
+document.querySelectorAll('.modal-bg').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open');}));
+</script>
+</body>
+</html>
